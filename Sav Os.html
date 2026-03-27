@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Savanna OS | Premium Enterprise Suite</title>
+  <!-- Tailwind + Fonts + Lucide + Chart.js -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F7F6; /* Exactly as in sav.html */
+    }
+    .bg-charcoal {
+      background-color: #0F0F0F;
+    }
+    .text-lime {
+      color: #D1FF00;
+    }
+    .bg-lime {
+      background-color: #D1FF00;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .sidebar-item {
+      transition: all 0.2s ease;
+    }
+    .sidebar-item:hover {
+      background: rgba(209, 255, 0, 0.1);
+      color: #D1FF00;
+    }
+    .active-nav {
+      background: #D1FF00;
+      color: #0F0F0F;
+      box-shadow: 0 10px 20px rgba(209, 255, 0, 0.2);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 10px;
+    }
+    /* Page transitions */
+    .page {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .page.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Keep white cards consistent */
+    .card-white {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 2rem;
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+    /* Chart containers */
+    .chart-container canvas {
+      max-height: 280px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+  <!-- SIDEBAR: exactly as in sav.html (black, with icons and text) -->
+  <aside class="w-24 md:w-64 bg-charcoal flex flex-col items-center md:items-start p-6 text-gray-400 border-r border-white/5">
+    <div class="mb-12 flex items-center gap-3 px-2">
+      <div class="w-10 h-10 bg-lime rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(209,255,0,0.3)]">
+        <i data-lucide="shield-check" class="text-black w-6 h-6"></i>
+      </div>
+      <span class="hidden md:block text-white font-extrabold text-xl tracking-tighter">SAVANNA OS</span>
+    </div>
+
+    <nav class="flex-1 w-full space-y-2" id="nav-container">
+      <a href="#" data-page="dashboard" class="nav-item sidebar-item flex items-center gap-4 px-4 py-3 rounded-2xl transition active-nav">
+        <i data-lucide="layout-grid" class="w-5 h-5"></i>
+        <span class="hidden md:block font-semibold">Dashboard</span>
+      </a>
+      <a href="#" data-page="transactions" class="nav-item sidebar-item flex items-center gap-4 px-4 py-3 rounded-2xl transition">
+        <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+        <span class="hidden md:block font-semibold">Transactions</span>
+      </a>
+      <a href="#" data-page="business" class="nav-item sidebar-item flex items-center gap-4 px-4 py-3 rounded-2xl transition">
+        <i data-lucide="briefcase" class="w-5 h-5"></i>
+        <span class="hidden md:block font-semibold">Business Ops</span>
+      </a>
+      <a href="#" data-page="inventory" class="nav-item sidebar-item flex items-center gap-4 px-4 py-3 rounded-2xl transition">
+        <i data-lucide="package" class="w-5 h-5"></i>
+        <span class="hidden md:block font-semibold">Inventory</span>
+      </a>
+      <a href="#" data-page="staff" class="nav-item sidebar-item flex items-center gap-4 px-4 py-3 rounded-2xl transition">
+        <i data-lucide="users" class="w-5 h-5"></i>
+        <span class="hidden md:block font-semibold">Staff</span>
+      </a>
+      <a href="#" data-page="invoices" class="nav-item sidebar-item flex items-center gap-4 px-4 py-3 rounded-2xl transition">
+        <i data-lucide="file-text" class="w-5 h-5"></i>
+        <span class="hidden md:block font-semibold">Invoicing</span>
+      </a>
+      <a href="#" data-page="compliance" class="nav-item sidebar-item flex items-center gap-4 px-4 py-3 rounded-2xl transition">
+        <i data-lucide="check-circle" class="w-5 h-5"></i>
+        <span class="hidden md:block font-semibold">Compliance</span>
+      </a>
+      <a href="#" data-page="customers" class="nav-item sidebar-item flex items-center gap-4 px-4 py-3 rounded-2xl transition">
+        <i data-lucide="users" class="w-5 h-5"></i>
+        <span class="hidden md:block font-semibold">Customers</span>
+      </a>
+      <a href="#" data-page="ai" class="nav-item sidebar-item flex items-center gap-4 px-4 py-3 rounded-2xl transition">
+        <i data-lucide="sparkles" class="w-5 h-5"></i>
+        <span class="hidden md:block font-semibold">AI Insights</span>
+      </a>
+      <a href="#" data-page="reports" class="nav-item sidebar-item flex items-center gap-4 px-4 py-3 rounded-2xl transition">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <span class="hidden md:block font-semibold">Reports</span>
+      </a>
+      <a href="#" data-page="whatsapp" class="nav-item sidebar-item flex items-center gap-4 px-4 py-3 rounded-2xl transition">
+        <i data-lucide="message-circle" class="w-5 h-5"></i>
+        <span class="hidden md:block font-semibold">WhatsApp</span>
+      </a>
+    </nav>
+
+    <div class="mt-auto w-full">
+      <div class="bg-white/5 p-4 rounded-2xl hidden md:block">
+        <p class="text-[10px] uppercase font-bold text-lime mb-2 tracking-widest">Revenue Shield</p>
+        <p class="text-white text-xs leading-relaxed opacity-70">Your business is 98% secure today.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT (light background) -->
+  <main class="flex-1 flex flex-col overflow-hidden bg-[#F4F7F6]">
+    <!-- TOP BAR (white header) -->
+    <header class="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-8">
+      <div class="flex items-center gap-4">
+        <h2 class="text-2xl font-extrabold text-gray-900" id="page-title">Dashboard</h2>
+      </div>
+      <div class="flex items-center gap-6">
+        <div class="hidden lg:flex items-center gap-2 text-xs font-bold text-gray-400">
+          <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+          eTIMS SERVER: ACTIVE
+        </div>
+        <div class="h-8 w-px bg-gray-200"></div>
+        <div class="flex items-center gap-3 bg-gray-50 px-3 py-1.5 rounded-full border border-gray-200">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=100&auto=format&fit=crop" class="w-8 h-8 rounded-full object-cover">
+          <span class="text-sm font-bold text-gray-700 hidden sm:block">Director Ted</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SCROLLABLE CONTENT AREA -->
+    <div class="flex-1 overflow-y-auto p-8 custom-scrollbar">
+      
+      <!-- ===================== DASHBOARD PAGE ===================== -->
+      <div id="dashboard-page" class="page active">
+        <!-- Hero Section: Black cards (image + M-Pesa) exactly as in sav.html -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+          <!-- Image Hero (black gradient overlay) -->
+          <div class="lg:col-span-2 relative h-64 rounded-[2.5rem] overflow-hidden group shadow-2xl">
+            <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover transition duration-700 group-hover:scale-110">
+            <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent flex flex-col justify-center p-12">
+              <p class="text-lime font-bold uppercase tracking-[0.3em] text-xs mb-2">Total Managed Liquidity</p>
+              <h1 class="text-white text-5xl font-extrabold">KES 4,892,100</h1>
+              <p class="text-white/60 mt-4 max-w-sm">Consolidated revenue across all branches and hardware outlets for Q1 2026.</p>
+            </div>
+          </div>
+          <!-- M-Pesa Reconciliation Card (black) -->
+          <div class="bg-charcoal rounded-[2.5rem] p-8 flex flex-col justify-between shadow-2xl border border-white/5">
+            <div>
+              <p class="text-gray-500 font-bold uppercase text-[10px] tracking-widest mb-4">M-Pesa Reconciliation</p>
+              <div class="flex items-baseline gap-2">
+                <span class="text-white text-4xl font-extrabold tracking-tighter">99.2%</span>
+                <span class="text-lime text-xs font-bold">+0.4%</span>
+              </div>
+            </div>
+            <div class="mt-6 flex gap-1">
+              <div class="h-1 flex-1 bg-lime rounded-full"></div>
+              <div class="h-1 flex-1 bg-lime rounded-full"></div>
+              <div class="h-1 flex-1 bg-lime rounded-full"></div>
+              <div class="h-1 flex-1 bg-white/10 rounded-full"></div>
+            </div>
+            <p class="text-gray-400 text-[10px] mt-4 uppercase">Automated KRA Sync Status: <span class="text-white">Live</span></p>
+          </div>
+        </div>
+
+        <!-- Stats Cards (white) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div class="card-white p-6">
+            <p class="text-sm font-medium text-gray-500">Monthly Revenue</p>
+            <p class="text-2xl font-bold text-gray-900 mt-1">KES 892,400</p>
+            <span class="text-xs text-green-600">↑ 23% from last month</span>
+          </div>
+          <div class="card-white p-6">
+            <p class="text-sm font-medium text-gray-500">Active Customers</p>
+            <p class="text-2xl font-bold text-gray-900 mt-1">234</p>
+            <span class="text-xs text-green-600">↑ 12 new this month</span>
+          </div>
+          <div class="card-white p-6">
+            <p class="text-sm font-medium text-gray-500">Pending Payments</p>
+            <p class="text-2xl font-bold text-gray-900 mt-1">KES 125,600</p>
+            <span class="text-xs text-amber-600">15 invoices unpaid</span>
+          </div>
+          <div class="card-white p-6">
+            <p class="text-sm font-medium text-gray-500">Compliance Score</p>
+            <p class="text-2xl font-bold text-gray-900 mt-1">98%</p>
+            <span class="text-xs text-green-600">✓ All systems compliant</span>
+          </div>
+        </div>
+
+        <!-- Transfer Widget (white) + Recent Activity (black) - split view from sav.html -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 mb-8">
+          <!-- Transfer Funds (white) -->
+          <div class="xl:col-span-5 card-white p-10">
+            <div class="flex justify-between items-center mb-10">
+              <h3 class="text-xl font-extrabold text-gray-900">Transfer Funds</h3>
+              <i data-lucide="zap" class="text-lime w-6 h-6 fill-current"></i>
+            </div>
+            <div class="space-y-8">
+              <div>
+                <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-4">Quick Recipients</label>
+                <div class="flex gap-4 overflow-x-auto pb-4 custom-scrollbar">
+                  <button class="flex-shrink-0 w-14 h-14 rounded-2xl border-2 border-dashed border-gray-200 flex items-center justify-center text-gray-400 hover:border-lime hover:text-lime transition">
+                    <i data-lucide="plus" class="w-6 h-6"></i>
+                  </button>
+                  <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Blue" class="w-14 h-14 rounded-2xl bg-blue-50 cursor-pointer hover:ring-2 hover:ring-lime transition">
+                  <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Red" class="w-14 h-14 rounded-2xl bg-red-50 cursor-pointer hover:ring-2 hover:ring-lime transition">
+                  <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Green" class="w-14 h-14 rounded-2xl bg-green-50 cursor-pointer hover:ring-2 hover:ring-lime transition">
+                  <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Gold" class="w-14 h-14 rounded-2xl bg-yellow-50 cursor-pointer hover:ring-2 hover:ring-lime transition">
+                </div>
+              </div>
+              <div class="bg-gray-50 p-6 rounded-3xl border border-gray-200">
+                <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Enter Amount</label>
+                <div class="flex items-center justify-between">
+                  <span class="text-2xl font-extrabold text-gray-400">KES</span>
+                  <input type="text" placeholder="0.00" class="bg-transparent text-right text-3xl font-extrabold focus:outline-none w-full text-gray-900">
+                </div>
+              </div>
+              <div class="flex gap-3">
+                <button class="flex-1 bg-gray-100 py-4 rounded-2xl font-bold text-sm hover:bg-gray-200 transition">M-PESA</button>
+                <button class="flex-1 bg-gray-100 py-4 rounded-2xl font-bold text-sm hover:bg-gray-200 transition">BANK</button>
+              </div>
+              <button class="w-full bg-charcoal py-5 rounded-[1.5rem] text-lime font-black uppercase tracking-tighter hover:scale-[1.02] transition shadow-xl flex items-center justify-center gap-3">
+                Confirm Transfer
+                <i data-lucide="arrow-right" class="w-5 h-5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recent Activity (black) -->
+          <div class="xl:col-span-7 bg-charcoal rounded-[3rem] p-10 shadow-2xl border border-white/5 relative overflow-hidden">
+            <div class="flex justify-between items-center mb-8 relative z-10">
+              <h3 class="text-xl font-bold text-white">Recent Activity</h3>
+              <button class="text-xs font-bold text-lime uppercase tracking-widest">View All</button>
+            </div>
+            <div class="space-y-6 relative z-10">
+              <div class="flex items-center justify-between p-4 rounded-2xl hover:bg-white/5 transition group cursor-pointer">
+                <div class="flex items-center gap-4">
+                  <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center text-white transition group-hover:bg-lime group-hover:text-black">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <p class="text-white font-bold text-sm">Hardware Wholesale Supply</p>
+                    <p class="text-gray-500 text-[10px] uppercase font-bold">Today • 14:20 PM</p>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <p class="text-white font-extrabold">+ KES 85,000</p>
+                  <span class="text-[10px] text-lime font-bold uppercase">Success</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between p-4 rounded-2xl hover:bg-white/5 transition group cursor-pointer">
+                <div class="flex items-center gap-4">
+                  <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center text-white transition group-hover:bg-red-500 group-hover:text-white">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <p class="text-white font-bold text-sm">Staff Payroll - Feb 2026</p>
+                    <p class="text-gray-500 text-[10px] uppercase font-bold">Yesterday • 09:12 AM</p>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <p class="text-white font-extrabold">- KES 240,000</p>
+                  <span class="text-[10px] text-gray-500 font-bold uppercase">Processed</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between p-4 rounded-2xl hover:bg-white/5 transition group cursor-pointer">
+                <div class="flex items-center gap-4">
+                  <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center text-white transition group-hover:bg-lime group-hover:text-black">
+                    <i data-lucide="landmark" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <p class="text-white font-bold text-sm">Monthly VAT Filing</p>
+                    <p class="text-gray-500 text-[10px] uppercase font-bold">March 25 • 11:30 AM</p>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <p class="text-white font-extrabold">- KES 14,200</p>
+                  <span class="text-[10px] text-lime font-bold uppercase">eTIMS Sync</span>
+                </div>
+              </div>
+            </div>
+            <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-lime/10 rounded-full blur-[100px]"></div>
+          </div>
+        </div>
+
+        <!-- Charts (white cards) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card-white p-6">
+            <h3 class="text-sm font-semibold text-gray-700 mb-4">Revenue Trend</h3>
+            <canvas id="revenueChart" style="max-height: 250px;"></canvas>
+          </div>
+          <div class="card-white p-6">
+            <h3 class="text-sm font-semibold text-gray-700 mb-4">Customer Status</h3>
+            <canvas id="statusChart" style="max-height: 250px;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== TRANSACTIONS PAGE (dedicated) ===================== -->
+      <div id="transactions-page" class="page">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+          <!-- Transfer Widget (white) - same as dashboard but full width on left -->
+          <div class="xl:col-span-5 card-white p-10">
+            <div class="flex justify-between items-center mb-10">
+              <h3 class="text-xl font-extrabold text-gray-900">New Transfer</h3>
+              <i data-lucide="zap" class="text-lime w-6 h-6 fill-current"></i>
+            </div>
+            <div class="space-y-8">
+              <div>
+                <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-4">Quick Recipients</label>
+                <div class="flex gap-4 overflow-x-auto pb-4 custom-scrollbar">
+                  <button class="flex-shrink-0 w-14 h-14 rounded-2xl border-2 border-dashed border-gray-200 flex items-center justify-center text-gray-400 hover:border-lime hover:text-lime transition">
+                    <i data-lucide="plus" class="w-6 h-6"></i>
+                  </button>
+                  <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Blue" class="w-14 h-14 rounded-2xl bg-blue-50 cursor-pointer hover:ring-2 hover:ring-lime transition">
+                  <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Red" class="w-14 h-14 rounded-2xl bg-red-50 cursor-pointer hover:ring-2 hover:ring-lime transition">
+                  <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Green" class="w-14 h-14 rounded-2xl bg-green-50 cursor-pointer hover:ring-2 hover:ring-lime transition">
+                  <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Gold" class="w-14 h-14 rounded-2xl bg-yellow-50 cursor-pointer hover:ring-2 hover:ring-lime transition">
+                </div>
+              </div>
+              <div class="bg-gray-50 p-6 rounded-3xl border border-gray-200">
+                <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Enter Amount</label>
+                <div class="flex items-center justify-between">
+                  <span class="text-2xl font-extrabold text-gray-400">KES</span>
+                  <input type="text" placeholder="0.00" class="bg-transparent text-right text-3xl font-extrabold focus:outline-none w-full text-gray-900">
+                </div>
+              </div>
+              <div class="flex gap-3">
+                <button class="flex-1 bg-gray-100 py-4 rounded-2xl font-bold text-sm hover:bg-gray-200 transition">M-PESA</button>
+                <button class="flex-1 bg-gray-100 py-4 rounded-2xl font-bold text-sm hover:bg-gray-200 transition">BANK</button>
+              </div>
+              <button class="w-full bg-charcoal py-5 rounded-[1.5rem] text-lime font-black uppercase tracking-tighter hover:scale-[1.02] transition shadow-xl flex items-center justify-center gap-3">
+                Confirm Transfer
+                <i data-lucide="arrow-right" class="w-5 h-5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Transaction History (black card) -->
+          <div class="xl:col-span-7 bg-charcoal rounded-[3rem] p-10 shadow-2xl border border-white/5 relative overflow-hidden">
+            <div class="flex justify-between items-center mb-8 relative z-10">
+              <h3 class="text-xl font-bold text-white">Transaction History</h3>
+              <button class="text-xs font-bold text-lime uppercase tracking-widest">Export</button>
+            </div>
+            <div class="space-y-4 relative z-10">
+              <!-- Extended list of transactions -->
+              <div class="flex items-center justify-between p-4 rounded-2xl hover:bg-white/5 transition">
+                <div class="flex items-center gap-4">
+                  <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center"><i data-lucide="shopping-cart" class="w-4 h-4 text-lime"></i></div>
+                  <div><p class="text-white font-medium">Hardware Supply - BlueRock</p><p class="text-gray-500 text-[10px]">Mar 27, 2026 • 14:20</p></div>
+                </div>
+                <div class="text-right"><p class="text-white font-bold">+ KES 85,000</p><span class="text-lime text-[10px]">Completed</span></div>
+              </div>
+              <div class="flex items-center justify-between p-4 rounded-2xl hover:bg-white/5 transition">
+                <div class="flex items-center gap-4">
+                  <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center"><i data-lucide="send" class="w-4 h-4 text-lime"></i></div>
+                  <div><p class="text-white font-medium">Staff Payroll - February</p><p class="text-gray-500 text-[10px]">Mar 26, 2026 • 09:12</p></div>
+                </div>
+                <div class="text-right"><p class="text-white font-bold">- KES 240,000</p><span class="text-gray-400 text-[10px]">Processed</span></div>
+              </div>
+              <div class="flex items-center justify-between p-4 rounded-2xl hover:bg-white/5 transition">
+                <div class="flex items-center gap-4">
+                  <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center"><i data-lucide="landmark" class="w-4 h-4 text-lime"></i></div>
+                  <div><p class="text-white font-medium">VAT Filing - eTIMS</p><p class="text-gray-500 text-[10px]">Mar 25, 2026 • 11:30</p></div>
+                </div>
+                <div class="text-right"><p class="text-white font-bold">- KES 14,200</p><span class="text-lime text-[10px]">Synced</span></div>
+              </div>
+              <div class="flex items-center justify-between p-4 rounded-2xl hover:bg-white/5 transition">
+                <div class="flex items-center gap-4">
+                  <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center"><i data-lucide="receipt" class="w-4 h-4 text-lime"></i></div>
+                  <div><p class="text-white font-medium">Zenova Corp - Q1 Retainer</p><p class="text-gray-500 text-[10px]">Mar 24, 2026 • 16:05</p></div>
+                </div>
+                <div class="text-right"><p class="text-white font-bold">+ KES 124,500</p><span class="text-lime text-[10px]">Completed</span></div>
+              </div>
+              <div class="flex items-center justify-between p-4 rounded-2xl hover:bg-white/5 transition">
+                <div class="flex items-center gap-4">
+                  <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center"><i data-lucide="building-2" class="w-4 h-4 text-lime"></i></div>
+                  <div><p class="text-white font-medium">Moda Style - Campaign Deposit</p><p class="text-gray-500 text-[10px]">Mar 23, 2026 • 10:20</p></div>
+                </div>
+                <div class="text-right"><p class="text-white font-bold">+ KES 35,000</p><span class="text-lime text-[10px]">Completed</span></div>
+              </div>
+            </div>
+            <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-lime/10 rounded-full blur-[100px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== OTHER PAGES (condensed for brevity but fully styled) ===================== -->
+      <div id="business-page" class="page">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Active Orders</div><div class="text-2xl font-bold">48</div><div class="text-xs text-gray-400">12 in production</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Inventory Value</div><div class="text-2xl font-bold">KES 2.3M</div><div class="text-xs text-gray-400">458 SKUs tracked</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Staff On Duty</div><div class="text-2xl font-bold">28/32</div><div class="text-xs text-gray-400">4 absent today</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">System Health</div><div class="text-2xl font-bold">99.8%</div><div class="text-xs text-gray-400">All online</div></div>
+        </div>
+        <div class="card-white p-6"><h3 class="font-semibold mb-4">Operations Efficiency (7 Days)</h3><canvas id="operationsChart" style="max-height: 260px;"></canvas></div>
+      </div>
+
+      <div id="inventory-page" class="page">
+        <div class="card-white overflow-hidden">
+          <div class="p-5 border-b"><h3 class="font-semibold">Inventory Items</h3></div>
+          <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead class="bg-gray-50"><tr><th class="p-3 text-left">Item</th><th class="p-3 text-left">SKU</th><th class="p-3 text-left">Stock</th><th class="p-3 text-left">Status</th><th class="p-3 text-left">Value</th></tr></thead><tbody><tr><td class="p-3">Paint (Emulsion)</td><td>SKU-001</td><td>245</td><td><span class="text-green-600">✓ Good</span></td><td>KES 122,500</td></tr><tr><td class="p-3">Steel Bars</td><td>SKU-002</td><td>45</td><td><span class="text-amber-600">⚠ Low</span></td><td>KES 225,000</td></tr><tr><td class="p-3">Cement</td><td>SKU-003</td><td>0</td><td><span class="text-red-600">❌ Out</span></td><td>KES 0</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <div id="staff-page" class="page">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Total Staff</div><div class="text-2xl font-bold">32</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Avg Performance</div><div class="text-2xl font-bold">8.6/10</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Payroll This Month</div><div class="text-2xl font-bold">KES 240K</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Biometric Verified</div><div class="text-2xl font-bold">28/28</div></div>
+        </div>
+        <div class="card-white overflow-hidden"><div class="p-5 border-b"><h3 class="font-semibold">Staff Directory</h3></div><table class="min-w-full text-sm"><thead class="bg-gray-50"><tr><th class="p-3">Name</th><th>Role</th><th>Status</th><th>Performance</th></tr></thead><tbody><tr><td class="p-3">John Kamau</td><td>Cashier</td><td><span class="text-green-600">Present</span></td><td>9.2/10</td></tr><tr><td class="p-3">Mary Omondi</td><td>Sales Manager</td><td><span class="text-green-600">Present</span></td><td>8.8/10</td></tr><tr><td class="p-3">Peter Kipchoge</td><td>Supervisor</td><td><span class="text-amber-600">On Leave</span></td><td>8.5/10</td></tr></tbody></table></div>
+      </div>
+
+      <div id="invoices-page" class="page">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Total Invoiced</div><div class="text-2xl font-bold">KES 5.2M</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Outstanding</div><div class="text-2xl font-bold">KES 125,600</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Avg Collection</div><div class="text-2xl font-bold">12 days</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Payment Rate</div><div class="text-2xl font-bold">94%</div></div>
+        </div>
+        <div class="card-white p-6"><canvas id="invoiceChart" style="max-height: 260px;"></canvas></div>
+      </div>
+
+      <div id="compliance-page" class="page">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Compliance Score</div><div class="text-2xl font-bold">98%</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">eTIMS Status</div><div class="text-2xl font-bold">Current</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">KRA Status</div><div class="text-2xl font-bold">Good</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Tax Due</div><div class="text-2xl font-bold">KES 89,200</div></div>
+        </div>
+        <div class="card-white overflow-hidden"><div class="p-5 border-b"><h3 class="font-semibold">Compliance Requirements</h3></div><table class="min-w-full text-sm"><thead class="bg-gray-50"><tr><th class="p-3">Requirement</th><th>Status</th><th>Due Date</th></tr></thead><tbody><tr><td class="p-3">eTIMS Monthly Filing</td><td><span class="text-green-600">✓ Complete</span></td><td>Dec 1, 2024</td></tr><tr><td class="p-3">KRA Tax Return</td><td><span class="text-green-600">✓ Complete</span></td><td>Quarterly</td></tr><tr><td class="p-3">Payroll Deductions</td><td><span class="text-green-600">✓ Complete</span></td><td>Dec 10, 2024</td></tr></tbody></table></div>
+      </div>
+
+      <div id="customers-page" class="page">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Total Customers</div><div class="text-2xl font-bold">234</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Retention Rate</div><div class="text-2xl font-bold">94%</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Avg Order Value</div><div class="text-2xl font-bold">KES 3,812</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Support Tickets</div><div class="text-2xl font-bold">12</div></div>
+        </div>
+        <div class="card-white overflow-hidden"><div class="p-5 border-b"><h3 class="font-semibold">Customer List</h3></div><table class="min-w-full text-sm"><thead class="bg-gray-50"><tr><th class="p-3">Customer</th><th>Total Spent</th><th>Status</th></tr></thead><tbody><tr><td class="p-3">BlueRock Ltd</td><td>KES 450,200</td><td><span class="text-green-600">Active</span></td></tr><tr><td class="p-3">Safaricom Kenya</td><td>KES 876,400</td><td><span class="text-green-600">Active</span></td></tr></tbody></table></div>
+      </div>
+
+      <div id="ai-page" class="page">
+        <div class="card-white p-8 mb-6"><h3 class="font-semibold mb-4">AI Business Insights</h3><ul class="space-y-3 text-gray-700"><li>💡 <strong>Inventory Optimization:</strong> Paint stock 34% below optimal – reorder 80 units.</li><li>💡 <strong>Revenue Growth:</strong> Top 10% customers generate 45% revenue – loyalty program recommended.</li><li>💡 <strong>Cash Flow:</strong> 3 invoices aging 30+ days – send reminders.</li><li>💡 <strong>Staff Optimization:</strong> 15% more orders this week – performance incentives.</li><li>💡 <strong>Compliance Alert:</strong> eTIMS filing due Dec 1 – automated submission ready.</li></ul></div>
+        <div class="card-white p-6"><canvas id="aiChart" style="max-height: 260px;"></canvas></div>
+      </div>
+
+      <div id="reports-page" class="page">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="card-white p-8 text-center"><div class="text-xl font-bold text-lime">📊 Monthly Summary</div><p class="text-sm mt-2">Revenue, expenses, profit overview</p></div>
+          <div class="card-white p-8 text-center"><div class="text-xl font-bold text-lime">💰 Cash Flow</div><p class="text-sm mt-2">Inflows and outflows analysis</p></div>
+          <div class="card-white p-8 text-center"><div class="text-xl font-bold text-lime">📈 Growth Analytics</div><p class="text-sm mt-2">Year-over-year trends</p></div>
+          <div class="card-white p-8 text-center"><div class="text-xl font-bold text-lime">👥 Customer Analysis</div><p class="text-sm mt-2">Segments and LTV metrics</p></div>
+        </div>
+      </div>
+
+      <div id="whatsapp-page" class="page">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Active Chats</div><div class="text-2xl font-bold">47</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Messages Today</div><div class="text-2xl font-bold">234</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Leads Generated</div><div class="text-2xl font-bold">18</div></div>
+          <div class="card-white p-6"><div class="text-sm text-gray-500">Satisfaction</div><div class="text-2xl font-bold">4.8/5</div></div>
+        </div>
+        <div class="card-white p-6 mb-6"><canvas id="whatsappChart" style="max-height: 260px;"></canvas></div>
+        <div class="card-white overflow-hidden"><div class="p-5 border-b"><h3 class="font-semibold">Recent Messages</h3></div><table class="min-w-full text-sm"><thead class="bg-gray-50"><tr><th class="p-3">Contact</th><th>Message</th><th>Status</th></tr></thead><tbody><tr><td class="p-3">John Kamau</td><td>Can I place an order for paint?</td><td><span class="text-green-600">Replied</span></td></tr><tr><td class="p-3">Mary Omondi</td><td>What's the price for cement?</td><td><span class="text-green-600">Replied</span></td></tr><tr><td class="p-3">Peter Kipchoge</td><td>Do you have steel bars?</td><td><span class="text-amber-600">Pending</span></td></tr></tbody></table></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Page navigation
+    const pages = document.querySelectorAll('.page');
+    const navItems = document.querySelectorAll('.nav-item');
+    function showPage(pageId) {
+      pages.forEach(p => p.classList.remove('active'));
+      document.getElementById(`${pageId}-page`).classList.add('active');
+      navItems.forEach(item => {
+        item.classList.remove('active-nav');
+        if (item.getAttribute('data-page') === pageId) item.classList.add('active-nav');
+      });
+      const titles = {
+        dashboard: 'Dashboard',
+        transactions: 'Transactions',
+        business: 'Business Operations',
+        inventory: 'Inventory Management',
+        staff: 'Staff Management',
+        invoices: 'Invoicing',
+        compliance: 'Compliance',
+        customers: 'Customers',
+        ai: 'AI Insights',
+        reports: 'Reports',
+        whatsapp: 'WhatsApp Integration'
+      };
+      document.getElementById('page-title').innerText = titles[pageId] || pageId;
+      // Reinit charts when needed
+      if (pageId === 'dashboard') initDashboardCharts();
+      if (pageId === 'business') initOperationsChart();
+      if (pageId === 'invoices') initInvoiceChart();
+      if (pageId === 'ai') initAiChart();
+      if (pageId === 'whatsapp') initWhatsappChart();
+    }
+    navItems.forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        showPage(item.getAttribute('data-page'));
+      });
+    });
+
+    // Chart instances
+    let revenueChart, statusChart, opsChart, invoiceChart, aiChart, whatsappChart;
+    function initDashboardCharts() {
+      if (revenueChart) revenueChart.destroy();
+      if (statusChart) statusChart.destroy();
+      const ctx1 = document.getElementById('revenueChart').getContext('2d');
+      const ctx2 = document.getElementById('statusChart').getContext('2d');
+      revenueChart = new Chart(ctx1, {
+        type: 'line',
+        data: { labels: ['Jul','Aug','Sep','Oct','Nov','Dec'], datasets: [{ label: 'Revenue (KES)', data: [450000,520000,480000,620000,730000,892400], borderColor: '#D1FF00', backgroundColor: 'rgba(209,255,0,0.1)', tension: 0.4, fill: true }] },
+        options: { responsive: true, maintainAspectRatio: true }
+      });
+      statusChart = new Chart(ctx2, {
+        type: 'doughnut',
+        data: { labels: ['Active','Inactive','At Risk'], datasets: [{ data: [180,35,19], backgroundColor: ['#2a8a50','#d4a040','#b03030'] }] }
+      });
+    }
+    function initOperationsChart() {
+      if (opsChart) opsChart.destroy();
+      opsChart = new Chart(document.getElementById('operationsChart').getContext('2d'), {
+        type: 'bar', data: { labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], datasets: [{ label: 'Efficiency %', data: [92,94,88,96,91,89,85], backgroundColor: '#D1FF00' }] }
+      });
+    }
+    function initInvoiceChart() {
+      if (invoiceChart) invoiceChart.destroy();
+      invoiceChart = new Chart(document.getElementById('invoiceChart').getContext('2d'), {
+        type: 'pie', data: { labels: ['Paid','Pending','Overdue'], datasets: [{ data: [156,34,15], backgroundColor: ['#2a8a50','#d4a040','#b03030'] }] }
+      });
+    }
+    function initAiChart() {
+      if (aiChart) aiChart.destroy();
+      aiChart = new Chart(document.getElementById('aiChart').getContext('2d'), {
+        type: 'radar', data: { labels: ['Revenue','Growth','Efficiency','Retention','Compliance','Satisfaction'], datasets: [{ label: 'Performance', data: [92,78,88,94,98,85], borderColor: '#D1FF00', backgroundColor: 'rgba(209,255,0,0.2)' }] }
+      });
+    }
+    function initWhatsappChart() {
+      if (whatsappChart) whatsappChart.destroy();
+      whatsappChart = new Chart(document.getElementById('whatsappChart').getContext('2d'), {
+        type: 'line', data: { labels: ['Week 1','Week 2','Week 3','Week 4'], datasets: [{ label: 'Messages', data: [180,210,195,234], borderColor: '#D1FF00', fill: true }] }
+      });
+    }
+
+    // Initialise
+    lucide.createIcons();
+    initDashboardCharts();
+    showPage('dashboard'); // ensure correct active state
+  </script>
+</body>
+</html>
